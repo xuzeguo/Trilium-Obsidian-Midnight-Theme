@@ -21,8 +21,8 @@ Three dark background layers do the heavy lifting: the deepest tone for sidebars
 ## Features
 
 - **Layered dark surfaces**: sidebar / toolbar / status bar `#181825`, editor `#1E1E2E`, menus / dialogs / popovers `#242436`, cards / code blocks / active tabs `#313244`, borders `#45475A`.
-- **Reading-first typography**: `1.1em` body text, `1.9` line height (tunable via `--om-reading-line-height`), clear `h1–h6` hierarchy, calm blockquotes and list markers, subtle link underlines.
-- **Obsidian-style note tree**: `32px` rows, rounded hover states, active items with a soft blue fill and a `3px` inset accent bar.
+- **Reading-first typography**: `1.1em` body text, `1.9` line height (tunable via `--om-reading-line-height`), a `2em` first-line indent (tunable via `--om-paragraph-indent`, top-level paragraphs only — no indent inside lists, blockquotes, or tables), clear `h1–h6` hierarchy, calm blockquotes and list markers, subtle link underlines.
+- **Obsidian-style note tree**: `15px` tree text (tunable via `--om-tree-font-size`), rounded hover states, active items with a soft blue fill and a `3px` inset accent bar; icons and expander arrows scale with the font size.
 - **Tabs and toolbar**: active tabs get a blue bottom indicator; toolbar buttons, quick search, and the global menu have complete hover / focus / active states.
 - **Editor and code**: themed CKEditor toolbar, dropdown panels, and list items; inline code as a dark chip with cyan text; code blocks in JetBrains Mono with Catppuccin Mocha syntax colors.
 - **Tables and quotes**: dark table headers, subtle dividers, zebra rows, row hover, and blockquotes with a blue accent border.
@@ -142,6 +142,7 @@ All design tokens are grouped in the `:root:root { ... }` block at the top of `O
       --om-tree-font-size: 16px;
   }
   ```
+- **Tune paragraph first-line indent**: edit `--om-paragraph-indent` (default `2em`, i.e. two CJK characters wide; set to `0` to disable). The indent applies only to top-level body paragraphs — paragraphs inside list items, blockquotes, table cells, collapsible sections, and captions stay flush left. Centered / right-aligned paragraphs and image-only paragraphs are skipped automatically. From an `#appCss` note, use `.ck-content { --om-paragraph-indent: 2.5em; }`.
 - **Change fonts**: edit `--om-font-sans` (UI and body) or `--om-font-mono` (code).
 - **Change syntax colors**: find the `Syntax highlighting` section and adjust the referenced `--om-*` tokens.
 - **Tip**: prefer editing tokens over selectors. The high-specificity `body#trilium-app ...` selectors and `!important` declarations are intentional, to override Trilium's default styles; body line height is deliberately left overridable so an `#appCss` note can fine-tune it.

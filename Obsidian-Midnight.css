@@ -78,6 +78,9 @@
     /* Reading typography. Override this from a #appCss note to tune line height,
        e.g. `.ck-content { --om-reading-line-height: 2.1; }`. */
     --om-reading-line-height: 1.9;
+    /* First-line indent for top-level body paragraphs (2em = two CJK characters).
+       Set to 0 to turn off. */
+    --om-paragraph-indent: 2em;
 
     /* Left-pane note tree typography. Override from a #appCss note, e.g.
        `body#trilium-app { --om-tree-font-size: 16px; }`.
@@ -920,6 +923,30 @@ html body#trilium-app .ck-content p {
     margin: 0 0 1.05em !important;
     /* line-height inherits from .ck-content so #appCss can override it freely */
     color: var(--om-text) !important;
+}
+
+/* First-line indent for body paragraphs. Descendant selector on purpose: the
+   editor may wrap blocks in an extra element, so `>` is not reliable here. */
+html body#trilium-app .ck-content p {
+    text-indent: var(--om-paragraph-indent);
+}
+
+/* Keep nested contexts flush left: lists, quotes, tables, collapsible
+   sections, captions, and paragraphs that are centered, right-aligned, or hold
+   only an image. */
+html body#trilium-app .ck-content li p,
+html body#trilium-app .ck-content blockquote p,
+html body#trilium-app .ck-content table p,
+html body#trilium-app .ck-content details p,
+html body#trilium-app .ck-content figcaption p,
+html body#trilium-app .ck-content .image p,
+html body#trilium-app .ck-content p[style*="text-align:center"],
+html body#trilium-app .ck-content p[style*="text-align: center"],
+html body#trilium-app .ck-content p[style*="text-align:right"],
+html body#trilium-app .ck-content p[style*="text-align: right"],
+html body#trilium-app .ck-content p:has(> img:only-child),
+html body#trilium-app .ck-content p:has(> a:only-child > img:only-child) {
+    text-indent: 0;
 }
 
 html body#trilium-app .ck-content > :first-child {

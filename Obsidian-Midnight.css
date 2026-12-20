@@ -1,0 +1,2077 @@
+/* ==========================================================================
+   Obsidian Midnight — a restrained dark theme for Trilium Notes
+   --------------------------------------------------------------------------
+   Built against the actual installed Trilium Notes 0.107.0 (traditional
+   "auto/dark" theme engine, current 0.107 DOM). It does not depend on the
+   theme-next stylesheet and does not alter notes, attributes or databases.
+
+   Layers: Obsidian reading hierarchy + Catppuccin Mocha palette +
+           GitHub Dark-like contrast and code colours.
+
+   Enable: Options → Appearance → Application theme → “Obsidian Midnight”
+   Restore: Options → Appearance → Application theme → “传统 / Traditional”
+            and Color scheme → “跟随系统 / Follow system”.
+   ========================================================================== */
+
+/* Bundled with the app; used for code surfaces. */
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/assets/v0.107.0/fonts/JetBrainsMono/JetBrainsMono-VariableFont_wght.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* --------------------------------------------------------------------------
+   1. Design tokens and application variable mapping
+   -------------------------------------------------------------------------- */
+:root:root {
+    /* Core palette */
+    --om-bg: #1E1E2E;
+    --om-sidebar: #181825;
+    --om-overlay: #242436;
+    --om-card: #313244;
+    --om-border: #45475A;
+    --om-border-subtle: #313244;
+    --om-hover: #2A2A3E;
+    --om-hover-strong: #35374D;
+    --om-text: #CDD6F4;
+    --om-text-strong: #E6E9F5;
+    --om-text-secondary: #A6ADC8;
+    --om-tree-text: #BAC2DE;
+    --om-muted: #7F849C;
+    --om-ochre: #585B70;
+
+    /* Semantic colours */
+    --om-blue: #89B4FA;
+    --om-blue-strong: #A8CAFF;
+    --om-cyan: #89DCEB;
+    --om-green: #A6E3A1;
+    --om-yellow: #F9E2AF;
+    --om-red: #F38BA8;
+    --om-purple: #CBA6F7;
+    --om-orange: #FAB387;
+
+    /* Soft state fills (derived from the palette, never grey washes) */
+    --om-blue-soft: rgba(137, 180, 250, 0.14);
+    --om-blue-soft-hover: rgba(137, 180, 250, 0.20);
+    --om-blue-ring: rgba(137, 180, 250, 0.18);
+    --om-yellow-soft: rgba(249, 226, 175, 0.20);
+    --om-yellow-border: rgba(249, 226, 175, 0.32);
+    --om-green-soft: rgba(166, 227, 161, 0.15);
+    --om-green-border: rgba(166, 227, 161, 0.30);
+    --om-purple-soft: rgba(203, 166, 247, 0.15);
+    --om-purple-border: rgba(203, 166, 247, 0.30);
+    --om-orange-soft: rgba(250, 179, 135, 0.15);
+    --om-orange-border: rgba(250, 179, 135, 0.30);
+    --om-red-soft: rgba(243, 139, 168, 0.15);
+    --om-red-border: rgba(243, 139, 168, 0.32);
+    --om-cyan-soft: rgba(137, 220, 235, 0.14);
+    --om-cyan-border: rgba(137, 220, 235, 0.28);
+    --om-neutral-soft: rgba(166, 173, 200, 0.13);
+    --om-neutral-border: rgba(166, 173, 200, 0.25);
+
+    --om-font-sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+        "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --om-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+
+    /* Foundation variables consumed by Trilium's own components */
+    --theme-style: dark;
+    --native-titlebar-background: #181825;
+    --main-background-color: var(--om-bg);
+    --main-text-color: var(--om-text);
+    --main-border-color: var(--om-border);
+    --subtle-border-color: var(--om-border-subtle);
+    --dropdown-border-color: var(--om-border);
+    --dropdown-shadow-opacity: 0.34;
+    --dropdown-item-icon-destructive-color: var(--om-red);
+    --form-error-text-color: var(--om-red);
+    --contextual-help-icon-color: var(--om-cyan);
+    --accented-background-color: var(--om-card);
+    --more-accented-background-color: var(--om-border);
+    --tool-dialog-background-color: var(--om-overlay);
+    --tool-dialog-shadow-color: rgba(9, 9, 18, 0.5);
+
+    --main-font-family: var(--om-font-sans);
+    --detail-font-family: var(--om-font-sans);
+    --tree-font-family: var(--om-font-sans);
+    --monospace-font-family: var(--om-font-mono);
+    --main-font-size: 16px;
+    --main-font-weight: 400;
+    --tree-item-dark-theme-min-color-lightness: 72;
+
+    /* Buttons */
+    --button-text-color: var(--om-text-secondary);
+    --button-border-color: var(--om-border);
+    --button-background-color: transparent;
+    --button-border-radius: 6px;
+    --button-disabled-text-color: var(--om-muted);
+    --primary-button-background-color: var(--om-blue);
+    --primary-button-border-color: var(--om-blue);
+    --primary-button-text-color: #181825;
+    --icon-button-color: var(--om-text-secondary);
+    --icon-button-hover-background: var(--om-overlay);
+    --icon-button-hover-color: var(--om-text);
+    --low-profile-button-active-background-color: var(--om-blue-soft);
+    --low-profile-button-active-color: var(--om-blue);
+    --button-group-background-color: var(--om-overlay);
+    --button-group-active-button-background-color: var(--om-card);
+    --button-group-active-button-color: var(--om-text);
+    --button-group-active-button-shadow-color: transparent;
+    --cmd-button-background-color: var(--om-overlay);
+    --cmd-button-text-color: var(--om-text);
+    --cmd-button-hover-background-color: var(--om-card);
+    --cmd-button-hover-text-color: var(--om-text-strong);
+    --cmd-button-shadow-color: rgba(9, 9, 18, 0.4);
+    --cmd-button-icon-color: var(--om-text-secondary);
+    --cmd-button-keyboard-shortcut-background: var(--om-card);
+    --cmd-button-keyboard-shortcut-color: var(--om-text-secondary);
+
+    /* Inputs and form controls */
+    --muted-text-color: var(--om-muted);
+    --input-background-color: var(--om-overlay);
+    --input-text-color: var(--om-text);
+    --input-placeholder-color: var(--om-muted);
+    --input-selection-background: rgba(137, 180, 250, 0.32);
+    --input-selection-text-color: var(--om-text-strong);
+    --input-hover-background: var(--om-hover);
+    --input-hover-color: var(--om-text);
+    --input-focus-outline-color: rgba(137, 180, 250, 0.55);
+    --input-focus-background: var(--om-overlay);
+    --input-focus-color: var(--om-text);
+    --input-action-button-color: var(--om-text-secondary);
+    --input-action-button-hover: var(--om-blue);
+    --radio-checkbox-background: var(--om-card);
+    --radio-checkbox-hover-background: var(--om-border);
+    --radio-checkbox-indicator-color: var(--om-blue);
+    --select-focus-background: var(--om-overlay);
+    --select-focus-text-color: var(--om-text);
+    --select-dropdown-text-color: var(--om-text);
+    --select-group-heading-text-color: var(--om-muted);
+
+    /* Links */
+    --link-color: var(--om-blue);
+    --link-hover-color: var(--om-blue-strong);
+    --link-hover-background: transparent;
+    --link-selection-outline-color: rgba(137, 180, 250, 0.55);
+
+    /* Hover / active / selected */
+    --hover-item-text-color: var(--om-text);
+    --hover-item-background-color: var(--om-hover);
+    --hover-item-border-color: transparent;
+    --active-item-text-color: var(--om-blue);
+    --active-item-background-color: var(--om-blue-soft);
+    --active-item-border-color: transparent;
+
+    /* Menus, popovers, overlays */
+    --menu-text-color: var(--om-text);
+    --menu-background-color: var(--om-overlay);
+    --menu-background-color-no-backdrop: var(--om-overlay);
+    --menu-item-icon-color: var(--om-text-secondary);
+    --menu-item-disabled-opacity: 0.42;
+    --menu-item-keyboard-shortcut-color: var(--om-muted);
+    --menu-item-arrow-color: var(--om-muted);
+    --menu-item-delimiter-color: var(--om-border-subtle);
+    --menu-item-group-header-color: var(--om-muted);
+    --menu-section-background-color: rgba(24, 24, 37, 0.45);
+    --glass-background: var(--om-overlay);
+    --glass-edge-color: var(--om-border);
+    --glass-highlight-color: var(--om-card);
+    --grouped-background-color: var(--om-sidebar);
+    --grouped-card-background-color: var(--om-overlay);
+
+    /* Tab strip */
+    --inactive-tab-background-color: var(--om-overlay);
+    --inactive-tab-hover-background-color: var(--om-hover);
+    --inactive-tab-text-color: var(--om-text-secondary);
+    --active-tab-background-color: var(--om-card);
+    --active-tab-hover-background-color: var(--om-hover-strong);
+    --active-tab-text-color: var(--om-text);
+    --active-tab-icon-color: var(--om-blue);
+    --active-tab-shadow: none;
+    --active-tab-dragging-shadow: 0 8px 22px rgba(9, 9, 18, 0.45);
+    --tab-close-button-hover-background: var(--om-border);
+    --tab-close-button-hover-color: var(--om-text);
+    --new-tab-button-background: transparent;
+    --new-tab-button-color: var(--om-text-secondary);
+    --new-tab-button-shadow: none;
+    --new-tab-button-hover-background: var(--om-overlay);
+    --new-tab-button-hover-color: var(--om-blue);
+
+    /* Launcher / top toolbar */
+    --launcher-pane-background-color: var(--om-sidebar);
+    --launcher-pane-text-color: var(--om-text-secondary);
+    --launcher-pane-vert-background-color: var(--om-sidebar);
+    --launcher-pane-vert-text-color: var(--om-text-secondary);
+    --launcher-pane-vert-button-hover-color: var(--om-text);
+    --launcher-pane-vert-button-hover-background: var(--om-blue-soft);
+    --launcher-pane-vert-button-hover-shadow: none;
+    --launcher-pane-vert-button-focus-outline-color: var(--om-blue-ring);
+    --launcher-pane-vert-background-color-bgfx: var(--om-sidebar);
+    --launcher-pane-horiz-border-color: var(--om-border-subtle);
+    --launcher-pane-horiz-background-color: var(--om-sidebar);
+    --launcher-pane-horiz-text-color: var(--om-text-secondary);
+    --launcher-pane-horiz-button-hover-color: var(--om-text);
+    --launcher-pane-horiz-button-hover-background: var(--om-blue-soft);
+    --launcher-pane-horiz-button-hover-shadow: none;
+    --launcher-pane-horiz-button-focus-outline-color: var(--om-blue-ring);
+    --launcher-pane-horiz-background-color-bgfx: var(--om-sidebar);
+    --launcher-pane-horiz-border-color-bgfx: var(--om-border-subtle);
+    --global-menu-update-available-badge-background-color: var(--om-yellow);
+    --global-menu-update-available-badge-color: var(--om-sidebar);
+
+    /* Quick search */
+    --quick-search-background: var(--om-overlay);
+    --quick-search-color: var(--om-muted);
+    --quick-search-hover-background: var(--om-hover);
+    --quick-search-focus-border: var(--om-blue);
+    --quick-search-focus-background: var(--om-overlay);
+    --quick-search-focus-color: var(--om-text);
+    --quick-search-result-content-background: var(--om-bg);
+    --quick-search-result-highlight-color: var(--om-yellow);
+    --quick-search-result-fuzzy-highlight-color: var(--om-orange);
+
+    /* Left pane / note tree */
+    --left-pane-collapsed-border-color: var(--om-border-subtle);
+    --left-pane-background-color: var(--om-sidebar);
+    --left-pane-text-color: var(--om-tree-text);
+    --left-pane-icon-color: var(--om-muted);
+    --left-pane-item-hover-background: var(--om-overlay);
+    --left-pane-item-selected-background: var(--om-blue-soft);
+    --left-pane-item-selected-color: var(--om-blue);
+    --left-pane-item-selected-shadow: none;
+    --left-pane-item-action-button-background: transparent;
+    --left-pane-item-action-button-color: var(--om-muted);
+    --left-pane-item-action-button-hover-background: var(--om-card);
+    --left-pane-item-action-button-hover-color: var(--om-text);
+    --left-pane-item-action-button-hover-shadow: none;
+    --left-pane-item-selected-action-button-hover-shadow: none;
+    --left-pane-peek-background: var(--om-sidebar);
+    --left-pane-peek-border-radius: 8px;
+    --left-pane-peek-button-collapse-background-color: var(--om-sidebar);
+    --left-pane-peek-button-vertical-background-color: transparent;
+
+    /* Right pane */
+    --right-pane-background-color: var(--om-bg);
+    --right-pane-background-color-bgfx: var(--om-bg);
+    --right-pane-item-hover-background: var(--om-hover);
+    --right-pane-item-hover-color: var(--om-text);
+    --right-pane-heading-color: var(--om-muted);
+    --right-pane-peek-background: var(--om-overlay);
+
+    /* Center pane */
+    --root-background: var(--om-sidebar);
+    --center-pane-background-color-bgfx: var(--om-bg);
+    --center-pane-horiz-layout-background-color-bgfx: var(--om-bg);
+    --classic-toolbar-horiz-layout-background-color: var(--om-bg);
+    --classic-toolbar-vert-layout-background-color: var(--om-overlay);
+    --bottom-panel-background-color: var(--om-sidebar);
+    --bottom-panel-title-bar-background-color: var(--om-overlay);
+    --status-bar-border-color: var(--om-border-subtle);
+    --status-bar-cursor-position-color: var(--om-muted);
+    --gutter-color: transparent;
+    --gutter-hover-color: var(--om-border);
+
+    /* Cards, notes, status badges */
+    --card-background-color: var(--om-overlay);
+    --card-background-hover-color: var(--om-hover);
+    --card-border-color: var(--om-border);
+    --card-box-shadow: none;
+    --badge-background-color: var(--om-card);
+    --badge-text-color: var(--om-text-secondary);
+    --note-icon-background-color: var(--om-overlay);
+    --note-icon-color: var(--om-text-secondary);
+    --note-icon-hover-background-color: var(--om-card);
+    --promoted-attribute-card-background-color: var(--om-overlay);
+    --promoted-attribute-card-shadow: none;
+    --alert-bar-background: var(--om-yellow-soft);
+    --table-background-color: var(--om-bg);
+
+    /* Modals */
+    --modal-backdrop-color: rgba(12, 12, 22, 0.64);
+    --modal-shadow-color: rgba(9, 9, 18, 0.5);
+    --modal-border-color: var(--om-border);
+    --modal-background-color: var(--om-overlay);
+    --modal-title-color: var(--om-text);
+    --modal-control-button-background: var(--om-card);
+    --modal-control-button-color: var(--om-text-secondary);
+    --modal-control-button-hover-background: var(--om-border);
+    --modal-control-button-hover-color: var(--om-text);
+    --modal-close-button-hover-background: var(--om-border);
+    --modal-footer-background: var(--om-bg);
+    --modal-footer-color: var(--om-text-secondary);
+
+    /* Toast / tooltip */
+    --toast-background: var(--om-overlay);
+    --toast-text-color: var(--om-text);
+    --toast-close-button-background: var(--om-card);
+    --tooltip-background-color: var(--om-overlay);
+    --tooltip-foreground-color: var(--om-text);
+    --tooltip-shadow-color: rgba(9, 9, 18, 0.38);
+    --tooltip-kbd-color: var(--om-text);
+    --tooltip-kbd-background: var(--om-card);
+    --tooltip-kbd-border: var(--om-border);
+    --note-tooltip-background-color: var(--om-overlay);
+
+    /* Scrollbar & selection */
+    --scrollbar-thumb-color: var(--om-border);
+    --scrollbar-thumb-hover-color: var(--om-ochre);
+    --scrollbar-background-color: transparent;
+    --selection-background-color: rgba(137, 180, 250, 0.28);
+    --mermaid-theme: dark;
+    --code-block-box-shadow: none;
+
+    /* Inline code and tables */
+    --inline-code-background-color: var(--om-card);
+    --inline-code-border-color: transparent;
+    --inline-code-hover-background-color: var(--om-hover-strong);
+    --text-note-table-header-background: var(--om-card);
+    --text-note-table-border-color: var(--om-border);
+
+    /* Search results and content previews */
+    --note-list-view-search-result-highlight-background: var(--om-yellow-soft);
+    --note-list-view-search-result-highlight-color: var(--om-yellow);
+    --note-list-view-search-result-fuzzy-highlight-color: var(--om-orange);
+    --note-list-view-content-background: var(--om-overlay);
+    --note-list-view-large-icon-background: var(--om-overlay);
+    --note-list-view-large-icon-color: var(--om-text-secondary);
+    --note-list-view-icon-color: var(--om-text-secondary);
+    --search-label-color: var(--om-blue);
+    --search-relation-color: var(--om-purple);
+    --search-negation-color: var(--om-red);
+    --search-property-color: var(--om-cyan);
+    --search-keyword-color: var(--om-orange);
+    --search-operator-color: var(--om-muted);
+    --search-string-color: var(--om-green);
+    --search-literal-color: var(--om-yellow);
+    --search-bracket-color: var(--om-muted);
+
+    /* Switches, editor controls */
+    --switch-on-track-background: var(--om-blue);
+    --switch-on-thumb-background: var(--om-sidebar);
+    --switch-off-track-background: var(--om-border);
+    --switch-off-thumb-background: var(--om-text-secondary);
+    --ck-editor-popup-border-color: var(--om-border);
+    --ck-editor-toolbar-button-on-background: var(--om-blue-soft);
+    --ck-editor-toolbar-button-on-color: var(--om-blue);
+    --ck-editor-toolbar-button-on-shadow: none;
+    --ck-editor-toolbar-dropdown-button-open-background: var(--om-card);
+    --ck-editor-widget-selection-color: var(--om-blue);
+
+    /* CKEditor native tokens (verified against the installed CKEditor 5 stylesheet) */
+    --ck-color-button-default-background: transparent;
+    --ck-color-button-default-hover-background: var(--om-overlay);
+    --ck-color-button-default-active-background: var(--om-hover);
+    --ck-color-button-default-active-shadow: var(--om-hover);
+    --ck-color-button-default-disabled-background: transparent;
+    --ck-color-button-on-background: var(--om-blue-soft);
+    --ck-color-button-on-hover-background: var(--om-blue-soft-hover);
+    --ck-color-button-on-active-background: var(--om-blue-soft-hover);
+    --ck-color-button-on-active-shadow: none;
+    --ck-color-button-on-disabled-background: transparent;
+    --ck-color-button-on-color: var(--om-blue);
+    --ck-color-button-action-background: transparent;
+    --ck-color-button-action-hover-background: var(--om-overlay);
+    --ck-color-button-action-active-background: var(--om-hover);
+    --ck-color-button-action-active-shadow: none;
+    --ck-color-button-action-disabled-background: transparent;
+    --ck-color-button-action-text: var(--om-text-secondary);
+    --ck-color-dropdown-panel-background: var(--om-overlay);
+    --ck-color-dropdown-panel-border: var(--om-border);
+    --ck-color-list-background: var(--om-overlay);
+    --ck-color-list-button-hover-background: var(--om-hover);
+    --ck-color-list-button-on-background: var(--om-blue-soft);
+    --ck-color-list-button-on-background-focus: var(--om-blue-soft-hover);
+    --ck-color-list-button-on-text: var(--om-blue);
+    --ck-color-panel-background: var(--om-overlay);
+    --ck-color-panel-border: var(--om-border);
+    --ck-color-toolbar-background: transparent;
+    --ck-color-toolbar-border: transparent;
+    --ck-color-input-background: var(--om-overlay);
+    --ck-color-input-border: var(--om-border);
+    --ck-color-input-text: var(--om-text);
+    --ck-color-input-disabled-background: var(--om-bg);
+    --ck-color-input-disabled-border: var(--om-border-subtle);
+    --ck-color-input-disabled-text: var(--om-muted);
+    --ck-color-tooltip-background: var(--om-overlay);
+    --ck-color-tooltip-text: var(--om-text);
+    --ck-color-base-active: var(--om-blue-soft);
+    --ck-color-base-active-focus: var(--om-blue-soft-hover);
+}
+
+/* --------------------------------------------------------------------------
+   2. Global canvas, selection, scrollbars, typography inheritance
+   -------------------------------------------------------------------------- */
+html,
+body,
+body#trilium-app #root-widget,
+body#trilium-app #rest-pane,
+body#trilium-app #center-pane,
+body#trilium-app .split-note-container-widget,
+body#trilium-app .note-split,
+body#trilium-app .note-detail,
+body#trilium-app .note-detail-wrapper {
+    background-color: var(--om-bg) !important;
+}
+
+body#trilium-app {
+    color: var(--om-text);
+    font-family: var(--om-font-sans) !important;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+body#trilium-app ::selection {
+    background: rgba(137, 180, 250, 0.28) !important;
+    color: var(--om-text-strong);
+}
+
+body#trilium-app ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+body#trilium-app ::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+body#trilium-app ::-webkit-scrollbar-thumb {
+    background: var(--om-border) !important;
+    border-radius: 999px;
+}
+
+body#trilium-app ::-webkit-scrollbar-thumb:hover {
+    background: var(--om-ochre) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Tab row
+   -------------------------------------------------------------------------- */
+body#trilium-app .tab-row-container,
+body#trilium-app .tab-row-widget,
+body#trilium-app .tab-row-widget.full-width {
+    background: var(--om-sidebar) !important;
+}
+
+body#trilium-app .tab-row-widget .note-tab-wrapper {
+    background: var(--om-overlay) !important;
+    color: var(--om-text-secondary) !important;
+    border: 1px solid transparent !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+
+body#trilium-app .tab-row-widget .note-tab:hover .note-tab-wrapper {
+    background: var(--om-hover) !important;
+    color: var(--om-text) !important;
+}
+
+body#trilium-app .tab-row-widget .note-tab[active] .note-tab-wrapper {
+    background: var(--om-card) !important;
+    color: var(--om-text) !important;
+    border-color: #3B3D57 !important;
+    font-weight: 600 !important;
+    box-shadow: inset 0 -2px 0 0 var(--om-blue) !important;
+}
+
+body#trilium-app .tab-row-widget .note-tab[active]:hover .note-tab-wrapper {
+    background: var(--om-hover-strong) !important;
+}
+
+body#trilium-app .tab-row-widget .note-tab[active] .note-tab-icon {
+    color: var(--om-blue) !important;
+}
+
+body#trilium-app .tab-row-widget .note-tab .note-tab-close:hover {
+    background: var(--om-border) !important;
+    color: var(--om-text) !important;
+}
+
+body#trilium-app .tab-row-widget .note-new-tab:hover {
+    background: var(--om-overlay) !important;
+    color: var(--om-blue) !important;
+}
+
+body#trilium-app .tab-row-container .icon-action {
+    color: var(--om-text-secondary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+body#trilium-app .tab-row-container .icon-action:hover:not(.disabled) {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+}
+
+body#trilium-app .tab-row-container .icon-action.active {
+    color: var(--om-blue) !important;
+    background: var(--om-blue-soft) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Top toolbar (launcher pane)
+   -------------------------------------------------------------------------- */
+body#trilium-app #launcher-pane {
+    background: var(--om-sidebar) !important;
+    color: var(--om-text-secondary) !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--om-overlay) !important;
+    box-shadow: none !important;
+}
+
+body#trilium-app #launcher-pane .launcher-button {
+    color: var(--om-text-secondary) !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+body#trilium-app #launcher-pane .launcher-button:hover {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+}
+
+body#trilium-app #launcher-pane .launcher-button.active,
+body#trilium-app #launcher-pane .launcher-button[aria-expanded="true"],
+body#trilium-app #launcher-pane .launcher-button:focus-visible {
+    color: var(--om-blue) !important;
+    background: var(--om-blue-soft) !important;
+    outline: none !important;
+}
+
+body#trilium-app #launcher-pane .launcher-button.bx-search.active,
+body#trilium-app #launcher-pane .launcher-button:focus-visible {
+    box-shadow: inset 0 -2px 0 0 var(--om-blue) !important;
+}
+
+body#trilium-app .global-menu-button-update-available {
+    right: 2px !important;
+    top: 28.5px !important;
+    width: 14px !important;
+    height: 14px !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Quick search box
+   -------------------------------------------------------------------------- */
+body#trilium-app .quick-search .quick-search-box {
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border-subtle) !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+body#trilium-app .quick-search:hover .quick-search-box {
+    background: var(--om-hover) !important;
+    border-color: var(--om-border) !important;
+}
+
+body#trilium-app .quick-search:focus-within .quick-search-box {
+    background: var(--om-overlay) !important;
+    border-color: var(--om-blue) !important;
+    box-shadow: 0 0 0 2px var(--om-blue-ring) !important;
+}
+
+body#trilium-app .quick-search .search-string-editor,
+body#trilium-app .quick-search .cm-editor,
+body#trilium-app .quick-search .cm-scroller,
+body#trilium-app .quick-search .cm-content,
+body#trilium-app .quick-search .cm-line {
+    color: var(--om-text) !important;
+    caret-color: var(--om-blue) !important;
+    font-family: var(--om-font-sans) !important;
+}
+
+body#trilium-app .quick-search .cm-placeholder {
+    color: var(--om-muted) !important;
+}
+
+body#trilium-app .quick-search .search-button {
+    color: var(--om-text-secondary) !important;
+    background: transparent !important;
+}
+
+body#trilium-app .quick-search:focus-within .search-button {
+    color: var(--om-blue) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Left pane and note tree — Obsidian-like navigation
+   -------------------------------------------------------------------------- */
+body#trilium-app #left-pane {
+    background: var(--om-sidebar) !important;
+    color: var(--om-tree-text) !important;
+    border-right: 1px solid var(--om-overlay) !important;
+    box-shadow: none !important;
+}
+
+body#trilium-app #left-pane .tree-wrapper,
+body#trilium-app #left-pane ul.fancytree-container {
+    background: var(--om-sidebar) !important;
+    color: var(--om-tree-text) !important;
+}
+
+body#trilium-app #left-pane ul.fancytree-container ul {
+    padding-inline-start: 18px !important;
+}
+
+body#trilium-app #left-pane .ui-fancytree > li > ul {
+    padding-inline-start: 4px !important;
+}
+
+body#trilium-app #left-pane .fancytree-node {
+    height: 32px !important;
+    padding: 2px 6px !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    color: var(--om-tree-text) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+
+body#trilium-app #left-pane .fancytree-node:hover {
+    background: var(--om-overlay) !important;
+    border-color: transparent !important;
+    color: var(--om-text) !important;
+}
+
+body#trilium-app #left-pane .fancytree-node.fancytree-active {
+    background: var(--om-blue-soft) !important;
+    border-color: transparent !important;
+    color: var(--om-blue) !important;
+    box-shadow: inset 3px 0 0 0 var(--om-blue) !important;
+}
+
+body#trilium-app #left-pane .fancytree-node.fancytree-active:hover {
+    background: var(--om-blue-soft-hover) !important;
+    color: var(--om-blue) !important;
+}
+
+body#trilium-app #left-pane .fancytree-node.fancytree-selected {
+    background: rgba(137, 180, 250, 0.18) !important;
+    border-radius: 6px !important;
+}
+
+body#trilium-app #left-pane .fancytree-title {
+    color: inherit !important;
+    margin-inline-start: 6px !important;
+    font-family: var(--om-font-sans) !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 22px !important;
+    letter-spacing: 0 !important;
+}
+
+body#trilium-app #left-pane .fancytree-node.fancytree-active .fancytree-title {
+    color: var(--om-blue) !important;
+    font-weight: 600 !important;
+}
+
+body#trilium-app #left-pane .fancytree-custom-icon {
+    width: 1em !important;
+    height: 1em !important;
+    color: var(--om-muted) !important;
+    opacity: 0.82;
+    font-size: 17px !important;
+}
+
+body#trilium-app #left-pane .fancytree-node:hover .fancytree-custom-icon {
+    color: var(--om-text-secondary) !important;
+    opacity: 1;
+}
+
+body#trilium-app #left-pane .fancytree-node.fancytree-active .fancytree-custom-icon {
+    color: var(--om-blue) !important;
+    opacity: 1;
+}
+
+body#trilium-app #left-pane .fancytree-expander {
+    width: 24px !important;
+    height: 28px !important;
+    color: var(--om-muted) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body#trilium-app #left-pane .fancytree-expander::before {
+    top: 0 !important;
+    margin-inline-end: 0 !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+}
+
+body#trilium-app #left-pane .fancytree-node:hover .fancytree-expander {
+    color: var(--om-text-secondary) !important;
+}
+
+body#trilium-app #left-pane .fancytree-node.fancytree-active .fancytree-expander {
+    color: var(--om-blue) !important;
+}
+
+body#trilium-app #left-pane .fancytree-node.archived {
+    opacity: 0.55;
+}
+
+body#trilium-app #left-pane .show-all-notes > button.btn {
+    color: var(--om-muted) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    border-radius: 6px !important;
+}
+
+body#trilium-app #left-pane .show-all-notes > button.btn:hover {
+    color: var(--om-blue) !important;
+    background: var(--om-overlay) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Center pane: inline title, metadata, promoted attributes
+   -------------------------------------------------------------------------- */
+body#trilium-app .note-split-title {
+    border-bottom-color: var(--om-border-subtle) !important;
+}
+
+body#trilium-app .inline-title {
+    padding-top: 16px;
+}
+
+body#trilium-app .inline-title input.note-title,
+body#trilium-app .title-row input.note-title {
+    color: var(--om-text-strong) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--om-font-sans) !important;
+    font-weight: 650 !important;
+    letter-spacing: -0.015em !important;
+    caret-color: var(--om-blue) !important;
+}
+
+body#trilium-app .inline-title input.note-title {
+    font-size: 28px !important;
+    line-height: 1.25 !important;
+}
+
+body#trilium-app input.note-title::placeholder {
+    color: var(--om-muted) !important;
+}
+
+body#trilium-app .title-row.note-split-title,
+body#trilium-app .title-row .note-title-widget {
+    background: transparent !important;
+}
+
+body#trilium-app .inline-title .note-icon,
+body#trilium-app .title-row .note-icon {
+    color: var(--om-text-secondary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    border-radius: 8px !important;
+}
+
+body#trilium-app .inline-title .note-icon:hover,
+body#trilium-app .title-row .note-icon:hover {
+    color: var(--om-blue) !important;
+    background: var(--om-overlay) !important;
+}
+
+body#trilium-app .inline-title .title-details {
+    color: var(--om-muted) !important;
+    opacity: 1 !important;
+    font-size: 12.5px !important;
+}
+
+body#trilium-app .inline-title .title-details .value {
+    color: var(--om-text-secondary) !important;
+}
+
+/* Promote attributes: calm inputs, no white boxes, clear field semantics */
+body#trilium-app .promoted-attributes-container {
+    gap: 4px 12px;
+    align-items: center;
+    margin: 2px 24px 10px !important;
+}
+
+body#trilium-app .promoted-attribute-cell {
+    flex: 1 1 0;
+    min-width: 170px;
+    max-width: 320px;
+    margin: 0 !important;
+    align-items: center;
+}
+
+body#trilium-app .promoted-attribute-cell > label {
+    flex: 0 0 auto;
+    color: var(--om-text-secondary) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    transition: color 0.14s ease;
+}
+
+body#trilium-app .promoted-attribute-cell:focus-within > label {
+    color: var(--om-blue) !important;
+}
+
+body#trilium-app .promoted-attribute-cell div.input-group {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 34px !important;
+    margin-inline-start: 8px !important;
+    display: flex;
+}
+
+body#trilium-app input.promoted-attribute-input.form-control {
+    width: 100%;
+    min-width: 0;
+    height: 34px !important;
+    padding: 5px 10px !important;
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    outline: none !important;
+    font-family: var(--om-font-sans) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 22px !important;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+body#trilium-app input.promoted-attribute-input.form-control::placeholder {
+    color: var(--om-muted) !important;
+    opacity: 1 !important;
+    font-weight: 400;
+}
+
+body#trilium-app input.promoted-attribute-input.form-control:hover {
+    background: var(--om-hover) !important;
+}
+
+body#trilium-app input.promoted-attribute-input.form-control:focus {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border-color: var(--om-blue) !important;
+    box-shadow: 0 0 0 2px var(--om-blue-ring) !important;
+    outline: none !important;
+}
+
+body#trilium-app input.promoted-attribute-input.form-control[data-attribute-name="domain"] {
+    color: var(--om-cyan) !important;
+}
+
+body#trilium-app input.promoted-attribute-input.form-control[data-attribute-name="type"] {
+    color: var(--om-purple) !important;
+}
+
+body#trilium-app input.promoted-attribute-input.form-control[data-attribute-name="status"] {
+    color: var(--om-yellow) !important;
+}
+
+body#trilium-app input.promoted-attribute-input.form-control[data-attribute-name="source"] {
+    color: var(--om-orange) !important;
+}
+
+body#trilium-app .promoted-attribute-cell .input-group > .btn,
+body#trilium-app .promoted-attribute-cell .tn-paste-button {
+    color: var(--om-text-secondary) !important;
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border) !important;
+}
+
+body#trilium-app .promoted-attribute-cell .input-group > .btn:hover {
+    color: var(--om-blue) !important;
+    background: var(--om-card) !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. Reading surface: typography, headings, paragraphs, lists
+   -------------------------------------------------------------------------- */
+html body#trilium-app .ck-content {
+    color: var(--om-text) !important;
+    font-family: var(--om-font-sans) !important;
+    font-size: 1.1em !important;
+    font-weight: 400 !important;
+    line-height: 1.72 !important;
+    caret-color: var(--om-blue);
+    -webkit-font-smoothing: antialiased;
+}
+
+html body#trilium-app .ck-content p {
+    margin: 0 0 1.05em !important;
+    line-height: 1.72 !important;
+    color: var(--om-text) !important;
+}
+
+html body#trilium-app .ck-content > :first-child {
+    margin-top: 0 !important;
+}
+
+html body#trilium-app .ck-content > :last-child {
+    margin-bottom: 0 !important;
+}
+
+html body#trilium-app .ck-content h1,
+html body#trilium-app .ck-content h2,
+html body#trilium-app .ck-content h3,
+html body#trilium-app .ck-content h4,
+html body#trilium-app .ck-content h5,
+html body#trilium-app .ck-content h6 {
+    font-family: var(--om-font-sans) !important;
+    background: transparent !important;
+    border-bottom: 0 !important;
+    text-indent: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    text-transform: none !important;
+    letter-spacing: -0.01em;
+}
+
+html body#trilium-app .ck-content h1 {
+    margin: 1.55em 0 0.65em !important;
+    padding-bottom: 0.28em !important;
+    color: var(--om-text-strong) !important;
+    font-size: 2.15em !important;
+    font-weight: 680 !important;
+    line-height: 1.28 !important;
+    letter-spacing: -0.022em;
+    border-bottom: 1px solid var(--om-border-subtle) !important;
+}
+
+html body#trilium-app .ck-content h2 {
+    margin: 1.5em 0 0.55em !important;
+    color: var(--om-text) !important;
+    font-size: 1.6em !important;
+    font-weight: 650 !important;
+    line-height: 1.32 !important;
+    letter-spacing: -0.015em;
+}
+
+html body#trilium-app .ck-content h3 {
+    margin: 1.35em 0 0.45em !important;
+    color: var(--om-tree-text) !important;
+    font-size: 1.27em !important;
+    font-weight: 620 !important;
+    line-height: 1.38 !important;
+}
+
+html body#trilium-app .ck-content h4 {
+    margin: 1.2em 0 0.4em !important;
+    color: var(--om-text-secondary) !important;
+    font-size: 1.12em !important;
+    font-weight: 600 !important;
+    line-height: 1.45 !important;
+}
+
+html body#trilium-app .ck-content h5 {
+    margin: 1.1em 0 0.35em !important;
+    color: var(--om-text-secondary) !important;
+    font-size: 1.02em !important;
+    font-weight: 600 !important;
+    line-height: 1.5 !important;
+}
+
+html body#trilium-app .ck-content h6 {
+    margin: 1em 0 0.3em !important;
+    color: var(--om-muted) !important;
+    font-size: 0.94em !important;
+    font-weight: 600 !important;
+    line-height: 1.5 !important;
+    letter-spacing: 0.025em;
+}
+
+html body#trilium-app .ck-content strong,
+html body#trilium-app .ck-content b {
+    color: var(--om-text-strong);
+    font-weight: 600 !important;
+}
+
+html body#trilium-app .ck-content em,
+html body#trilium-app .ck-content i {
+    color: var(--om-text);
+}
+
+html body#trilium-app .ck-content ul,
+html body#trilium-app .ck-content ol {
+    margin: 0.35em 0 1.05em !important;
+    padding-inline-start: 1.65em !important;
+    line-height: 1.72 !important;
+}
+
+html body#trilium-app .ck-content li {
+    margin: 0.18em 0 !important;
+    line-height: 1.72 !important;
+    color: var(--om-text) !important;
+}
+
+html body#trilium-app .ck-content li > p {
+    margin-bottom: 0.42em !important;
+}
+
+html body#trilium-app .ck-content li::marker {
+    color: var(--om-blue);
+    font-weight: 500;
+}
+
+html body#trilium-app .ck-content blockquote {
+    margin: 1.1em 0 !important;
+    padding: 10px 16px !important;
+    color: var(--om-tree-text) !important;
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border-subtle) !important;
+    border-left: 3px solid var(--om-blue) !important;
+    border-radius: 0 7px 7px 0 !important;
+    font-style: normal !important;
+    line-height: 1.68 !important;
+    overflow: hidden;
+}
+
+html body#trilium-app .ck-content blockquote p {
+    margin: 0 0 0.35em !important;
+    color: inherit !important;
+    line-height: 1.68 !important;
+    text-indent: 0 !important;
+}
+
+html body#trilium-app .ck-content blockquote p:last-child {
+    margin-bottom: 0 !important;
+}
+
+html body#trilium-app .ck-content hr {
+    height: 1px !important;
+    margin: 1.9em 0 !important;
+    background: var(--om-border) !important;
+    border: 0 !important;
+    opacity: 0.55;
+}
+
+html body#trilium-app .ck-content mark {
+    padding: 0.04em 0.18em;
+    color: var(--om-text-strong);
+    background: rgba(249, 226, 175, 0.30) !important;
+    border-radius: 3px;
+}
+
+html body#trilium-app .ck-content kbd {
+    padding: 0.1em 0.38em;
+    color: var(--om-text);
+    background: var(--om-card) !important;
+    border: 1px solid var(--om-border) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    font-size: 0.82em;
+}
+
+/* --------------------------------------------------------------------------
+   9. Inline code and code blocks
+   -------------------------------------------------------------------------- */
+html body#trilium-app .ck-content code:not(pre code) {
+    padding: 0.04em 0.28em !important;
+    margin: 0 !important;
+    color: var(--om-cyan) !important;
+    background: var(--om-card) !important;
+    border: 0 !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    font-family: var(--om-font-mono) !important;
+    font-size: 0.82em !important;
+    font-weight: 400 !important;
+    line-height: 1.45 !important;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    overflow-wrap: anywhere;
+}
+
+html body#trilium-app .ck-content code.copyable-inline-code:hover,
+html body#trilium-app .ck-content code.copyable-inline-code:focus-visible {
+    color: #B6ECF4 !important;
+    background: var(--om-hover-strong) !important;
+    outline: none !important;
+}
+
+html body#trilium-app .ck-content code.ck-code_selected {
+    color: var(--om-cyan) !important;
+    background: var(--om-border) !important;
+}
+
+html body#trilium-app .ck-content pre,
+html body#trilium-app .note-detail pre.code-block {
+    position: relative;
+    margin: 16px 0 18px !important;
+    padding: 14px 46px 14px 16px !important;
+    color: var(--om-text) !important;
+    background: var(--om-card) !important;
+    border: 1px solid var(--om-border) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    font-family: var(--om-font-mono) !important;
+    font-size: 0.86em !important;
+    line-height: 1.65 !important;
+    tab-size: 2;
+    text-indent: 0 !important;
+    overflow-x: auto;
+}
+
+html body#trilium-app .ck-content pre code {
+    color: inherit;
+}
+
+html body#trilium-app .ck-content pre code * {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+html body#trilium-app .ck-content pre code {
+    display: block;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: var(--om-font-mono) !important;
+    font-size: inherit !important;
+    font-weight: 400 !important;
+    line-height: inherit !important;
+}
+
+html body#trilium-app .ck-content pre .copy-button {
+    color: var(--om-muted) !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+    opacity: 0.72;
+    transition: color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+}
+
+html body#trilium-app .ck-content pre .copy-button:hover,
+html body#trilium-app .ck-content pre .copy-button:focus-visible {
+    color: var(--om-text) !important;
+    background: var(--om-border) !important;
+    opacity: 1;
+    outline: none !important;
+}
+
+/* CKEditor toolbar, separators, dropdown panels and list buttons */
+body#trilium-app .ck.ck-toolbar {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body#trilium-app .ck.ck-toolbar .ck-toolbar__separator {
+    background: var(--om-border-subtle) !important;
+}
+
+body#trilium-app .ck.ck-toolbar .ck.ck-button {
+    color: var(--om-text-secondary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body#trilium-app .ck.ck-toolbar .ck.ck-button:hover:not(.ck-disabled) {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+}
+
+body#trilium-app .ck.ck-toolbar .ck.ck-button.ck-on:not(.ck-disabled) {
+    color: var(--om-blue) !important;
+    background: var(--om-blue-soft) !important;
+}
+
+body#trilium-app .ck.ck-toolbar .ck.ck-button.ck-on:hover:not(.ck-disabled) {
+    background: var(--om-blue-soft-hover) !important;
+}
+
+body#trilium-app .ck.ck-toolbar .ck.ck-button.ck-disabled {
+    color: var(--om-muted) !important;
+    background: transparent !important;
+    opacity: 0.55;
+}
+
+body#trilium-app .ck.ck-dropdown__panel,
+body#trilium-app .ck.ck-panel {
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border) !important;
+    color: var(--om-text) !important;
+    box-shadow: 0 10px 28px rgba(9, 9, 18, 0.38) !important;
+}
+
+body#trilium-app .ck.ck-list {
+    background: transparent !important;
+    color: var(--om-text) !important;
+}
+
+body#trilium-app .ck.ck-list__item > .ck.ck-button {
+    color: var(--om-text) !important;
+    background: transparent !important;
+}
+
+body#trilium-app .ck.ck-list__item > .ck.ck-button:hover:not(.ck-disabled) {
+    color: var(--om-text) !important;
+    background: var(--om-hover) !important;
+}
+
+body#trilium-app .ck.ck-list__item > .ck.ck-button.ck-on {
+    color: var(--om-blue) !important;
+    background: var(--om-blue-soft) !important;
+}
+
+/* Syntax highlighting — Mocha palette, clear but never neon */
+html body#trilium-app .ck-content pre .hljs-keyword,
+html body#trilium-app .ck-content pre .hljs-literal,
+html body#trilium-app .ck-content pre .hljs-variable.language_,
+html body#trilium-app .ck-content pre .hljs-template-tag,
+html body#trilium-app .ck-content pre .hljs-selector-tag,
+html body#trilium-app .ck-content pre .hljs-name {
+    color: var(--om-cyan);
+}
+
+html body#trilium-app .ck-content pre .hljs-meta .hljs-keyword {
+    color: var(--om-purple);
+}
+
+html body#trilium-app .ck-content pre .hljs-built_in,
+html body#trilium-app .ck-content pre .hljs-type,
+html body#trilium-app .ck-content pre .hljs-title.class_,
+html body#trilium-app .ck-content pre .hljs-title.class_.inherited__ {
+    color: var(--om-yellow);
+}
+
+html body#trilium-app .ck-content pre .hljs-title,
+html body#trilium-app .ck-content pre .hljs-title.function_ {
+    color: var(--om-blue);
+}
+
+html body#trilium-app .ck-content pre .hljs-variable,
+html body#trilium-app .ck-content pre .hljs-params {
+    color: var(--om-text);
+}
+
+html body#trilium-app .ck-content pre .hljs-property,
+html body#trilium-app .ck-content pre .hljs-attr,
+html body#trilium-app .ck-content pre .hljs-attribute,
+html body#trilium-app .ck-content pre .hljs-template-variable,
+html body#trilium-app .ck-content pre .hljs-variable.constant_ {
+    color: var(--om-orange);
+}
+
+html body#trilium-app .ck-content pre .hljs-number,
+html body#trilium-app .ck-content pre .hljs-symbol {
+    color: var(--om-orange);
+}
+
+html body#trilium-app .ck-content pre .hljs-string,
+html body#trilium-app .ck-content pre .hljs-addition,
+html body#trilium-app .ck-content pre .hljs-char.escape_,
+html body#trilium-app .ck-content pre .hljs-meta .hljs-string,
+html body#trilium-app .ck-content pre .hljs-code {
+    color: var(--om-green);
+}
+
+html body#trilium-app .ck-content pre .hljs-regexp {
+    color: var(--om-red);
+}
+
+html body#trilium-app .ck-content pre .hljs-comment,
+html body#trilium-app .ck-content pre .hljs-quote {
+    color: var(--om-muted);
+    font-style: italic;
+}
+
+html body#trilium-app .ck-content pre .hljs-doctag {
+    color: var(--om-green);
+    font-weight: 600;
+}
+
+html body#trilium-app .ck-content pre .hljs-meta {
+    color: var(--om-muted);
+}
+
+html body#trilium-app .ck-content pre .hljs-selector-id,
+html body#trilium-app .ck-content pre .hljs-selector-class,
+html body#trilium-app .ck-content pre .hljs-selector-attr,
+html body#trilium-app .ck-content pre .hljs-selector-pseudo {
+    color: var(--om-yellow);
+}
+
+html body#trilium-app .ck-content pre .hljs-section,
+html body#trilium-app .ck-content pre .hljs-bullet,
+html body#trilium-app .ck-content pre .hljs-strong {
+    color: var(--om-purple);
+    font-weight: 600;
+}
+
+html body#trilium-app .ck-content pre .hljs-emphasis {
+    color: var(--om-purple);
+    font-style: italic;
+}
+
+html body#trilium-app .ck-content pre .hljs-link {
+    color: var(--om-blue);
+    text-decoration: underline;
+}
+
+html body#trilium-app .ck-content pre .hljs-deletion {
+    color: var(--om-red);
+}
+
+/* --------------------------------------------------------------------------
+   10. Tables, links, images, collapsible sections
+   -------------------------------------------------------------------------- */
+html body#trilium-app .ck-content table {
+    width: 100%;
+    margin: 1.1em 0 1.35em !important;
+    color: var(--om-text) !important;
+    background: transparent !important;
+    border: 1px solid var(--om-border) !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border-radius: 8px !important;
+    overflow: hidden;
+}
+
+html body#trilium-app .ck-content table th {
+    padding: 9px 12px !important;
+    color: var(--om-text) !important;
+    background: var(--om-card) !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--om-border) !important;
+    font-size: 0.92em !important;
+    font-weight: 600 !important;
+    line-height: 1.55 !important;
+    text-align: left;
+    vertical-align: middle;
+}
+
+html body#trilium-app .ck-content table td {
+    padding: 9px 12px !important;
+    color: var(--om-text) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(69, 71, 90, 0.6) !important;
+    font-size: 0.94em !important;
+    line-height: 1.62 !important;
+    vertical-align: top;
+}
+
+html body#trilium-app .ck-content table tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+html body#trilium-app .ck-content table tbody tr:nth-child(even) td {
+    background: rgba(49, 50, 68, 0.22) !important;
+}
+
+html body#trilium-app .ck-content table tbody tr:hover td {
+    background: rgba(137, 180, 250, 0.055) !important;
+}
+
+html body#trilium-app .ck-content table p {
+    margin-bottom: 0.35em !important;
+    line-height: 1.62 !important;
+    text-indent: 0 !important;
+}
+
+html body#trilium-app .ck-content table p:last-child {
+    margin-bottom: 0 !important;
+}
+
+html body#trilium-app .ck-content a,
+html body#trilium-app .ck-content a:visited {
+    color: var(--om-blue) !important;
+    background: transparent !important;
+    border-bottom: 1px solid rgba(137, 180, 250, 0.28);
+    text-decoration: none !important;
+    transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+html body#trilium-app .ck-content a:hover {
+    color: var(--om-blue-strong) !important;
+    background: transparent !important;
+    border-bottom-color: var(--om-blue);
+    text-decoration: none !important;
+}
+
+html body#trilium-app .ck-content a:has(img) {
+    border-bottom: 0;
+}
+
+html body#trilium-app .ck-content img {
+    border-radius: 6px;
+}
+
+html body#trilium-app .ck-content .image > figcaption,
+html body#trilium-app .ck-content figcaption {
+    padding: 7px 2px 0 !important;
+    color: var(--om-muted) !important;
+    background: transparent !important;
+    font-size: 0.8em !important;
+    line-height: 1.55 !important;
+}
+
+html body#trilium-app .ck-content details {
+    margin: 12px 0 !important;
+    padding: 10px 14px !important;
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border-subtle) !important;
+    border-radius: 8px !important;
+}
+
+html body#trilium-app .ck-content details > summary {
+    color: var(--om-text) !important;
+    font-weight: 600;
+    cursor: pointer;
+    text-indent: 0 !important;
+}
+
+html body#trilium-app .ck-content details[open] > summary {
+    margin-bottom: 8px;
+    color: var(--om-blue) !important;
+}
+
+html body#trilium-app .ck-content .footnote-section {
+    border-color: var(--om-border) !important;
+}
+
+/* --------------------------------------------------------------------------
+   11. Search highlighting and result cards
+   -------------------------------------------------------------------------- */
+[data-highlight-root]::highlight(search-match),
+[data-highlight-root] *::highlight(search-match) {
+    color: var(--om-yellow) !important;
+    background-color: var(--om-yellow-soft) !important;
+    text-decoration: none !important;
+}
+
+[data-highlight-root]::highlight(find-result),
+[data-highlight-root] *::highlight(find-result) {
+    color: var(--om-yellow) !important;
+    background-color: var(--om-yellow-soft) !important;
+}
+
+[data-highlight-root]::highlight(find-result-selected),
+[data-highlight-root] *::highlight(find-result-selected) {
+    color: #1E1E2E !important;
+    background-color: var(--om-yellow) !important;
+}
+
+[data-highlight-root]::highlight(find-result-secondary),
+[data-highlight-root] *::highlight(find-result-secondary) {
+    background-color: rgba(249, 226, 175, 0.12) !important;
+}
+
+html body#trilium-app .ck-content .ck-find-result {
+    color: var(--om-yellow) !important;
+    background: var(--om-yellow-soft) !important;
+    border-radius: 2px;
+}
+
+html body#trilium-app .ck-content .ck-find-result_selected {
+    color: #1E1E2E !important;
+    background: var(--om-yellow) !important;
+    border-radius: 2px;
+}
+
+body#trilium-app :is(.search-result-title, .search-result-content, .search-result-attributes) b:not(.search-fuzzy-match),
+body#trilium-app .search-results-list .search-result-card-snippet b:not(.search-fuzzy-match),
+body#trilium-app .search-results-list .search-result-card-badges b:not(.search-fuzzy-match),
+body#trilium-app .note-autocomplete-menu .dropdown-item :is(.search-result-title, .note-suggestion-path, .note-suggestion-attributes) b:not(.search-fuzzy-match) {
+    padding: 0 2px;
+    color: var(--om-yellow) !important;
+    background: var(--om-yellow-soft) !important;
+    border-radius: 2px;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+
+body#trilium-app :is(.search-result-title, .search-result-content, .search-result-attributes) b.search-fuzzy-match,
+body#trilium-app .search-results-list .search-result-card-snippet b.search-fuzzy-match,
+body#trilium-app .note-autocomplete-menu .dropdown-item :is(.search-result-title, .note-suggestion-path, .note-suggestion-attributes) b.search-fuzzy-match {
+    color: var(--om-orange) !important;
+    text-decoration: underline dotted !important;
+}
+
+body#trilium-app .dropdown-menu.quick-search-menu .search-result-content {
+    color: var(--om-text) !important;
+    background: var(--om-bg) !important;
+    border: 1px solid var(--om-border-subtle);
+    border-radius: 6px !important;
+}
+
+body#trilium-app .search-results-list .search-result-card.note-book-card {
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border-subtle) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+body#trilium-app .search-results-list .search-result-card.note-book-card:hover {
+    background: var(--om-hover) !important;
+    border-color: var(--om-border) !important;
+}
+
+body#trilium-app .search-results-list .search-result-card.note-book-card:focus-within,
+body#trilium-app .search-results-list .search-result-card.note-book-card.selected {
+    background: var(--om-hover) !important;
+    border-color: var(--om-blue) !important;
+    box-shadow: inset 3px 0 0 0 var(--om-blue) !important;
+}
+
+body#trilium-app .search-results-list .search-result-card-title {
+    color: var(--om-text) !important;
+    font-weight: 600 !important;
+}
+
+body#trilium-app .search-results-list .search-result-card-snippet {
+    color: var(--om-text-secondary) !important;
+    line-height: 1.65 !important;
+}
+
+/* --------------------------------------------------------------------------
+   12. Menus, popups, tooltips
+   -------------------------------------------------------------------------- */
+body#trilium-app .dropdown-menu,
+body#trilium-app .tn-popup,
+body#trilium-app .tabulator-popup-container,
+body#trilium-app .popover {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 28px rgba(9, 9, 18, 0.36) !important;
+    backdrop-filter: none !important;
+}
+
+body#trilium-app .dropdown-menu .dropdown-item {
+    color: var(--om-text) !important;
+    border-radius: 5px !important;
+}
+
+body#trilium-app .dropdown-menu .dropdown-item:hover:not(.disabled, .active, .dropdown-container-item) {
+    color: var(--om-text) !important;
+    background: var(--om-card) !important;
+}
+
+body#trilium-app .dropdown-menu .dropdown-item.selected {
+    color: var(--om-blue) !important;
+    background: var(--om-blue-soft) !important;
+}
+
+body#trilium-app .dropdown-menu .dropdown-item.disabled,
+body#trilium-app .dropdown-menu .dropdown-item.disabled kbd {
+    color: var(--om-muted) !important;
+    opacity: 0.72;
+}
+
+body#trilium-app .dropdown-menu .dropdown-header {
+    color: var(--om-muted) !important;
+    font-size: 0.78em !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em;
+    text-transform: none !important;
+}
+
+body#trilium-app .dropdown-menu .dropdown-divider {
+    background: transparent !important;
+    border-color: var(--om-border-subtle) !important;
+    opacity: 1 !important;
+}
+
+body#trilium-app .dropdown-menu kbd,
+body#trilium-app .tn-menu kbd {
+    color: var(--om-muted) !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body#trilium-app .dropdown-menu .description,
+body#trilium-app .dropdown-menu .tn-menu-filter-path,
+body#trilium-app .dropdown-menu .menu-trailing-text {
+    color: var(--om-muted) !important;
+}
+
+body#trilium-app .dropdown-menu .badge {
+    color: var(--om-blue) !important;
+    background: var(--om-blue-soft) !important;
+    border: 1px solid rgba(137, 180, 250, 0.24) !important;
+    border-radius: 4px !important;
+    font-size: 0.7em !important;
+    font-weight: 600 !important;
+}
+
+body#trilium-app > .tn-dropdown-portal > .tn-dropdown-backdrop {
+    background: rgba(12, 12, 22, 0.36) !important;
+    opacity: 1 !important;
+}
+
+body#trilium-app #context-menu-cover.show {
+    background: rgba(12, 12, 22, 0.22) !important;
+}
+
+body#trilium-app #context-menu-container .dropdown-item,
+body#trilium-app .tabulator-menu .tabulator-menu-item {
+    color: var(--om-text) !important;
+}
+
+body#trilium-app .tooltip .tooltip-inner {
+    padding: 6px 10px !important;
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 6px 18px rgba(9, 9, 18, 0.36) !important;
+    font-family: var(--om-font-sans) !important;
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
+}
+
+body#trilium-app .tooltip .tooltip-arrow {
+    display: none !important;
+}
+
+body#trilium-app .tooltip kbd {
+    color: var(--om-text) !important;
+    background: var(--om-card) !important;
+    border: 1px solid var(--om-border) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   13. Modals, options, forms, toasts
+   -------------------------------------------------------------------------- */
+body#trilium-app .modal-backdrop,
+body#trilium-app .modal-backdrop.show {
+    background-color: var(--modal-backdrop-color) !important;
+    opacity: 1 !important;
+}
+
+body#trilium-app .modal .modal-content {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 18px 48px rgba(9, 9, 18, 0.46) !important;
+    overflow: hidden;
+}
+
+body#trilium-app .modal .modal-content-with-sidebar > .modal-sidebar,
+body#trilium-app .modal .modal-content-with-sidebar .modal-sidebar {
+    background: var(--om-bg) !important;
+    border-right: 1px solid var(--om-border-subtle) !important;
+}
+
+body#trilium-app .modal .modal-header {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border-bottom: 1px solid var(--om-border-subtle) !important;
+}
+
+body#trilium-app .modal .modal-title,
+body#trilium-app .modal h5 {
+    color: var(--om-text) !important;
+}
+
+body#trilium-app .modal .modal-body,
+body#trilium-app .modal .modal-main {
+    color: var(--om-text) !important;
+    background: transparent !important;
+}
+
+body#trilium-app .modal .modal-footer {
+    color: var(--om-text-secondary) !important;
+    background: var(--om-bg) !important;
+    border-top: 1px solid var(--om-border-subtle) !important;
+}
+
+body#trilium-app .modal .close,
+body#trilium-app .modal .btn-close,
+body#trilium-app .modal .custom-title-bar-button {
+    color: var(--om-text-secondary) !important;
+    background: var(--om-card) !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    opacity: 0.9;
+}
+
+body#trilium-app .modal .close:hover,
+body#trilium-app .modal .btn-close:hover,
+body#trilium-app .modal .custom-title-bar-button:hover {
+    color: var(--om-text) !important;
+    background: var(--om-border) !important;
+    opacity: 1;
+}
+
+body#trilium-app .modal .modal-sidebar-header h5 {
+    color: var(--om-text) !important;
+    font-weight: 650 !important;
+}
+
+body#trilium-app .settings-navigation-item {
+    color: var(--om-text-secondary) !important;
+    border-radius: 6px !important;
+}
+
+body#trilium-app .settings-navigation-item:hover {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+}
+
+body#trilium-app .settings-navigation-item.active {
+    color: var(--om-blue) !important;
+    background: var(--om-blue-soft) !important;
+    box-shadow: inset 3px 0 0 0 var(--om-blue) !important;
+}
+
+body#trilium-app .settings-search-input,
+body#trilium-app input.form-control,
+body#trilium-app select.form-select,
+body#trilium-app textarea.form-control {
+    color: var(--om-text) !important;
+    background-color: var(--om-overlay) !important;
+    border: 1px solid var(--om-border) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    outline: none !important;
+    caret-color: var(--om-blue);
+}
+
+body#trilium-app input.form-control::placeholder,
+body#trilium-app textarea.form-control::placeholder {
+    color: var(--om-muted) !important;
+    opacity: 1 !important;
+}
+
+body#trilium-app :is(input.form-control, select.form-select, textarea.form-control):hover {
+    background-color: var(--om-hover) !important;
+    border-color: var(--om-ochre) !important;
+}
+
+body#trilium-app :is(input.form-control, select.form-select, textarea.form-control):focus {
+    color: var(--om-text) !important;
+    background-color: var(--om-overlay) !important;
+    border-color: var(--om-blue) !important;
+    box-shadow: 0 0 0 2px var(--om-blue-ring) !important;
+    outline: none !important;
+}
+
+body#trilium-app input.form-control:disabled,
+body#trilium-app select.form-select:disabled,
+body#trilium-app textarea.form-control:disabled {
+    color: var(--om-muted) !important;
+    background-color: var(--om-sidebar) !important;
+    opacity: 0.72;
+}
+
+body#trilium-app .input-group-text {
+    color: var(--om-text-secondary) !important;
+    background: var(--om-card) !important;
+    border-color: var(--om-border) !important;
+}
+
+body#trilium-app .form-text,
+body#trilium-app .tn-card-option-description,
+body#trilium-app .options-dialog .description {
+    color: var(--om-muted) !important;
+}
+
+body#trilium-app .tn-card-option-label {
+    color: var(--om-text) !important;
+}
+
+body#trilium-app .switch-widget .switch-button {
+    background: var(--om-border) !important;
+}
+
+body#trilium-app .switch-widget .switch-button.on {
+    background: var(--om-blue) !important;
+}
+
+body#trilium-app .switch-widget .switch-button::after {
+    background: var(--om-text-secondary) !important;
+}
+
+body#trilium-app .switch-widget .switch-button.on::after {
+    background: var(--om-sidebar) !important;
+}
+
+body#trilium-app .toast,
+body#trilium-app [data-notify="container"] {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 28px rgba(9, 9, 18, 0.38) !important;
+}
+
+/* --------------------------------------------------------------------------
+   14. Buttons, status badges, status bar, cards
+   -------------------------------------------------------------------------- */
+body#trilium-app .btn {
+    color: var(--om-text-secondary) !important;
+    background: transparent !important;
+    border-color: var(--om-border) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease !important;
+}
+
+body#trilium-app .btn:hover:not(:disabled):not(.disabled) {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border-color: var(--om-border) !important;
+}
+
+body#trilium-app .btn.btn-primary {
+    color: #181825 !important;
+    background: var(--om-blue) !important;
+    border-color: var(--om-blue) !important;
+    font-weight: 600 !important;
+}
+
+body#trilium-app .btn.btn-primary:hover:not(:disabled):not(.disabled) {
+    color: #181825 !important;
+    background: var(--om-blue-strong) !important;
+    border-color: var(--om-blue-strong) !important;
+}
+
+body#trilium-app .btn.btn-secondary.active,
+body#trilium-app .btn.btn-secondary:active {
+    color: var(--om-blue) !important;
+    background: var(--om-blue-soft) !important;
+    border-color: rgba(137, 180, 250, 0.45) !important;
+}
+
+body#trilium-app .btn:disabled,
+body#trilium-app .btn.disabled,
+body#trilium-app .icon-action.disabled {
+    color: var(--om-muted) !important;
+    opacity: 0.55 !important;
+}
+
+body#trilium-app .icon-action {
+    color: var(--om-text-secondary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+}
+
+body#trilium-app .icon-action:hover:not(.disabled) {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border-color: transparent !important;
+}
+
+body#trilium-app .icon-action.active {
+    color: var(--om-blue) !important;
+    background: var(--om-blue-soft) !important;
+}
+
+body#trilium-app .tn-link {
+    color: var(--om-blue) !important;
+    text-decoration: none !important;
+}
+
+body#trilium-app .tn-link:hover {
+    color: var(--om-blue-strong) !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+}
+
+/* Status badges — recolour existing built-in badge kinds only, never note data */
+body#trilium-app .note-badges .ext-badge {
+    height: 1.8em;
+    border: 1px solid transparent;
+    border-radius: 5px !important;
+    font-size: 0.74em !important;
+    font-weight: 600 !important;
+}
+
+body#trilium-app .note-badges .ext-badge.read-only-badge {
+    --color: var(--om-yellow-soft) !important;
+    color: var(--om-yellow) !important;
+    border-color: var(--om-yellow-border) !important;
+}
+
+body#trilium-app .note-badges .ext-badge.temporarily-editable-badge {
+    --color: var(--om-green-soft) !important;
+    color: var(--om-green) !important;
+    border-color: var(--om-green-border) !important;
+}
+
+body#trilium-app .note-badges .ext-badge.execute-badge {
+    --color: var(--om-purple-soft) !important;
+    color: var(--om-purple) !important;
+    border-color: var(--om-purple-border) !important;
+}
+
+body#trilium-app .note-badges .ext-badge.office-preview-badge,
+body#trilium-app .note-badges .ext-badge.share-badge,
+body#trilium-app .note-badges .ext-badge.snippet-badge {
+    --color: var(--om-neutral-soft) !important;
+    color: var(--om-text-secondary) !important;
+    border-color: var(--om-neutral-border) !important;
+}
+
+body#trilium-app .note-badges .ext-badge.clipped-note-badge {
+    --color: var(--om-orange-soft) !important;
+    color: var(--om-orange) !important;
+    border-color: var(--om-orange-border) !important;
+}
+
+body#trilium-app .note-badges .ext-badge.doc-url-badge {
+    --color: var(--om-blue-soft) !important;
+    color: var(--om-blue) !important;
+    border-color: rgba(137, 180, 250, 0.30) !important;
+}
+
+body#trilium-app .note-badges .ext-badge.active-content-badge {
+    --color: var(--om-cyan-soft) !important;
+    color: var(--om-cyan) !important;
+    border-color: var(--om-cyan-border) !important;
+}
+
+body#trilium-app .note-badges .ext-badge.save-status-badge {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--om-muted) !important;
+}
+
+body#trilium-app .note-badges .ext-badge.save-status-badge.error {
+    color: var(--om-red) !important;
+}
+
+/* Status bar */
+body#trilium-app .status-bar > .status-bar-main-row {
+    color: var(--om-text-secondary) !important;
+    background: var(--om-sidebar) !important;
+    border-top: 1px solid var(--om-overlay) !important;
+    box-shadow: none !important;
+}
+
+body#trilium-app .status-bar .breadcrumb .tn-link {
+    color: var(--om-text-secondary) !important;
+    text-decoration: none !important;
+}
+
+body#trilium-app .status-bar .breadcrumb .tn-link:hover {
+    color: var(--om-text) !important;
+    text-decoration: none !important;
+}
+
+body#trilium-app .status-bar .breadcrumb .tn-link.breadcrumb-last-item {
+    color: var(--om-text) !important;
+}
+
+body#trilium-app .status-bar .breadcrumb .icon-action,
+body#trilium-app .status-bar .actions-row .btn,
+body#trilium-app .status-bar .actions-row .icon-action {
+    color: var(--om-text-secondary) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body#trilium-app .status-bar .breadcrumb .icon-action:hover,
+body#trilium-app .status-bar .actions-row .btn:hover,
+body#trilium-app .status-bar .actions-row .btn.show,
+body#trilium-app .status-bar .actions-row .btn:focus,
+body#trilium-app .status-bar .actions-row .icon-action:hover {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border-color: transparent !important;
+}
+
+body#trilium-app .bottom-panel {
+    background: var(--om-sidebar) !important;
+    border-top: 1px solid var(--om-border-subtle) !important;
+}
+
+body#trilium-app .bottom-panel-title-bar {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border-bottom: 1px solid var(--om-border-subtle) !important;
+}
+
+/* --------------------------------------------------------------------------
+   15. Assorted components: cards, tree popup, calendar, misc.
+   -------------------------------------------------------------------------- */
+body#trilium-app .card {
+    color: var(--om-text) !important;
+    background: var(--om-overlay) !important;
+    border: 1px solid var(--om-border-subtle) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+body#trilium-app .dropdown-menu,
+body#trilium-app .note-book-card,
+body#trilium-app .nested-note-list-item {
+    --card-border-color: var(--om-border-subtle);
+}
+
+body#trilium-app .table {
+    --bs-table-bg: transparent !important;
+    --bs-table-color: var(--om-text) !important;
+    --bs-table-border-color: var(--om-border) !important;
+    --bs-table-striped-bg: rgba(49, 50, 68, 0.35) !important;
+    --bs-table-striped-color: var(--om-text) !important;
+}
+
+body#trilium-app .badge {
+    font-weight: 600;
+}
+
+body#trilium-app .tab-row-widget .note-tab {
+    --tab-background-color: transparent;
+}
+
+/* Code-note viewer surfaces (without touching the toolbar search editor) */
+body#trilium-app .note-detail .cm-editor {
+    color: var(--om-text) !important;
+    background: var(--om-bg) !important;
+}
+
+body#trilium-app .note-detail .cm-gutters {
+    color: var(--om-muted) !important;
+    background: var(--om-sidebar) !important;
+    border-right: 1px solid var(--om-border-subtle) !important;
+}
+
+body#trilium-app .note-detail .cm-activeLine {
+    background: rgba(137, 180, 250, 0.06) !important;
+}
+
+body#trilium-app .note-detail .cm-activeLineGutter {
+    color: var(--om-text-secondary) !important;
+    background: rgba(137, 180, 250, 0.08) !important;
+}
+
+body#trilium-app .note-detail .cm-selectionBackground,
+body#trilium-app .note-detail .cm-content ::selection {
+    background: rgba(137, 180, 250, 0.28) !important;
+}
+
+/* Theme-selection list: the custom theme is marked with the same blue accent. */
+body#trilium-app .options-dialog .dropdown-menu .dropdown-item.selected {
+    color: var(--om-blue) !important;
+    background: var(--om-blue-soft) !important;
+}
+
+body#trilium-app .options-dialog .dropdown-menu .dropdown-item.selected .tn-icon {
+    color: var(--om-blue) !important;
+}

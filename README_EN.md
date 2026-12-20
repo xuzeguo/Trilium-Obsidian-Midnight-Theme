@@ -90,6 +90,8 @@ The theme relies tightly on the DOM structure and built-in CSS variables of Tril
 
 Replace the content of the theme note with the new `Obsidian-Midnight.css`, save, and reload or restart Trilium.
 
+> Saving the theme note does **not** hot-swap the stylesheet in an already-open window; the window keeps the CSS loaded at startup. If `Cmd/Ctrl + R` does not change the appearance, fully quit and reopen Trilium.
+
 ### Reverting / uninstalling
 
 1. Open the global menu → **Options** → **Appearance**.

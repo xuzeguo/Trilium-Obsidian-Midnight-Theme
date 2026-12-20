@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-20
+
+### Changed
+
+- Raised the default reading line height from `1.72` to `1.9` for roomier Chinese/CJK prose, exposed as `--om-reading-line-height`.
+- Removed `!important` from reading-surface `line-height` declarations (body, headings, lists, blockquotes, inline code, code blocks, tables) and let paragraphs inherit from `.ck-content`.
+- Table cell paragraphs keep a compact `1.62` line height even when prose line height is raised.
+
+### Fixed
+
+- `line-height` overrides in a `#appCss` note (for example `.ck-content p { line-height: 2.5 !important; }`) were silently overridden by the theme's higher-specificity `!important` rules.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

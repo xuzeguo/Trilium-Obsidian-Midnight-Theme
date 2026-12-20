@@ -21,7 +21,7 @@ Three dark background layers do the heavy lifting: the deepest tone for sidebars
 ## Features
 
 - **Layered dark surfaces**: sidebar / toolbar / status bar `#181825`, editor `#1E1E2E`, menus / dialogs / popovers `#242436`, cards / code blocks / active tabs `#313244`, borders `#45475A`.
-- **Reading-first typography**: `1.1em` body text, `1.72` line height, clear `h1–h6` hierarchy, calm blockquotes and list markers, subtle link underlines.
+- **Reading-first typography**: `1.1em` body text, `1.9` line height (tunable via `--om-reading-line-height`), clear `h1–h6` hierarchy, calm blockquotes and list markers, subtle link underlines.
 - **Obsidian-style note tree**: `32px` rows, rounded hover states, active items with a soft blue fill and a `3px` inset accent bar.
 - **Tabs and toolbar**: active tabs get a blue bottom indicator; toolbar buttons, quick search, and the global menu have complete hover / focus / active states.
 - **Editor and code**: themed CKEditor toolbar, dropdown panels, and list items; inline code as a dark chip with cyan text; code blocks in JetBrains Mono with Catppuccin Mocha syntax colors.
@@ -133,9 +133,10 @@ Font stacks:
 All design tokens are grouped in the `:root:root { ... }` block at the top of `Obsidian-Midnight.css`. Edit, save, and reload the interface.
 
 - **Change the accent color**: edit `--om-blue` and also its derived translucent tokens (`--om-blue-soft`, `--om-blue-soft-hover`, `--om-blue-ring`, etc.) plus the matching `rgba(137, 180, 250, ...)` literals in the file.
+- **Tune body line height**: edit `--om-reading-line-height` (default `1.9`). From an `#appCss` note, use `.ck-content { --om-reading-line-height: 2.0; }`. Prose, lists, blockquotes, headings, tables, and code blocks no longer lock `line-height` with `!important`, so a plain `line-height` rule works too (table cells keep their compact `1.62` line height regardless of the prose setting).
 - **Change fonts**: edit `--om-font-sans` (UI and body) or `--om-font-mono` (code).
 - **Change syntax colors**: find the `Syntax highlighting` section and adjust the referenced `--om-*` tokens.
-- **Tip**: prefer editing tokens over selectors. The high-specificity `body#trilium-app ...` selectors and `!important` declarations are intentional, to override Trilium's default styles.
+- **Tip**: prefer editing tokens over selectors. The high-specificity `body#trilium-app ...` selectors and `!important` declarations are intentional, to override Trilium's default styles; body line height is deliberately left overridable so an `#appCss` note can fine-tune it.
 
 > The `@font-face` rule at the top points to the JetBrains Mono asset bundled with Trilium 0.107.0. On other versions where that path is missing, text falls back to `SF Mono` / `Menlo` / `Consolas`.
 

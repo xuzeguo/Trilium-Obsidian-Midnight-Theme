@@ -79,6 +79,11 @@
        e.g. `.ck-content { --om-reading-line-height: 2.1; }`. */
     --om-reading-line-height: 1.9;
 
+    /* Left-pane note tree typography. Override from a #appCss note, e.g.
+       `body#trilium-app { --om-tree-font-size: 16px; }`.
+       Row height, icons and chevrons scale with this value. */
+    --om-tree-font-size: 15px;
+
     /* Foundation variables consumed by Trilium's own components */
     --theme-style: dark;
     --native-titlebar-background: #181825;
@@ -628,7 +633,7 @@ body#trilium-app #left-pane .ui-fancytree > li > ul {
 }
 
 body#trilium-app #left-pane .fancytree-node {
-    height: 32px !important;
+    height: calc(var(--om-tree-font-size) + 18px) !important;
     padding: 2px 6px !important;
     border: 1px solid transparent !important;
     border-radius: 6px !important;
@@ -665,9 +670,9 @@ body#trilium-app #left-pane .fancytree-title {
     color: inherit !important;
     margin-inline-start: 6px !important;
     font-family: var(--om-font-sans) !important;
-    font-size: 14px !important;
+    font-size: var(--om-tree-font-size) !important;
     font-weight: 400 !important;
-    line-height: 22px !important;
+    line-height: calc(var(--om-tree-font-size) + 8px) !important;
     letter-spacing: 0 !important;
 }
 
@@ -681,7 +686,7 @@ body#trilium-app #left-pane .fancytree-custom-icon {
     height: 1em !important;
     color: var(--om-muted) !important;
     opacity: 0.82;
-    font-size: 17px !important;
+    font-size: calc(var(--om-tree-font-size) + 3px) !important;
 }
 
 body#trilium-app #left-pane .fancytree-node:hover .fancytree-custom-icon {
@@ -696,7 +701,7 @@ body#trilium-app #left-pane .fancytree-node.fancytree-active .fancytree-custom-i
 
 body#trilium-app #left-pane .fancytree-expander {
     width: 24px !important;
-    height: 28px !important;
+    height: calc(var(--om-tree-font-size) + 14px) !important;
     color: var(--om-muted) !important;
     display: inline-flex;
     align-items: center;
@@ -706,7 +711,7 @@ body#trilium-app #left-pane .fancytree-expander {
 body#trilium-app #left-pane .fancytree-expander::before {
     top: 0 !important;
     margin-inline-end: 0 !important;
-    font-size: 16px !important;
+    font-size: calc(var(--om-tree-font-size) + 2px) !important;
     line-height: 1 !important;
 }
 

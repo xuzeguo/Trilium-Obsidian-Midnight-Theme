@@ -136,6 +136,12 @@ All design tokens are grouped in the `:root:root { ... }` block at the top of `O
 
 - **Change the accent color**: edit `--om-blue` and also its derived translucent tokens (`--om-blue-soft`, `--om-blue-soft-hover`, `--om-blue-ring`, etc.) plus the matching `rgba(137, 180, 250, ...)` literals in the file.
 - **Tune body line height**: edit `--om-reading-line-height` (default `1.9`). From an `#appCss` note, use `.ck-content { --om-reading-line-height: 2.0; }`. Prose, lists, blockquotes, headings, tables, and code blocks no longer lock `line-height` with `!important`, so a plain `line-height` rule works too (table cells keep their compact `1.62` line height regardless of the prose setting).
+- **Change the left-pane note tree size**: edit `--om-tree-font-size` (default `15px`). Row height, line height, icons, and expander arrows scale with it automatically. From an `#appCss` note, override it with:
+  ```css
+  body#trilium-app {
+      --om-tree-font-size: 16px;
+  }
+  ```
 - **Change fonts**: edit `--om-font-sans` (UI and body) or `--om-font-mono` (code).
 - **Change syntax colors**: find the `Syntax highlighting` section and adjust the referenced `--om-*` tokens.
 - **Tip**: prefer editing tokens over selectors. The high-specificity `body#trilium-app ...` selectors and `!important` declarations are intentional, to override Trilium's default styles; body line height is deliberately left overridable so an `#appCss` note can fine-tune it.
